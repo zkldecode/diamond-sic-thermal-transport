@@ -1,6 +1,6 @@
 # Supplementary Data S1
 
-Data and code accompanying *Temperature and end-constraint effects on thermal transport across a diamond/3C-SiC interface using a DFT-calibrated Morse+C₆ potential*.
+This repository contains the reference structures, potential parameters, simulation data, and analysis scripts for studying thermal transport across the diamond/3C-SiC interface.
 
 ## Files by manuscript figure and table
 
