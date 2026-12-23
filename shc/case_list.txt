@@ -1,0 +1,11 @@
+cases/FreeZ_T250K_seed1
+cases/FreeZ_T300K_seed1
+cases/FreeZ_T350K_seed1
+cases/FreeZ_T450K_seed1
+cases/FixedZ_T250K_d0p8A_seed1
+cases/FixedZ_T250K_d3p6A_seed1
+cases/FixedZ_T300K_d0p8A_seed1
+cases/FixedZ_T300K_d3p6A_seed1
+cases/FixedZ_T450K_d0p8A_seed1
+cases/FixedZ_T450K_d2p4A_seed1
+cases/FixedZ_T450K_d3p6A_seed1

@@ -1,0 +1,18 @@
+# DATE: 2026-09-17 UNITS: metal
+# Converted from identical user uploads: nep (1).txt and nep(1).txt
+# Source SHA256: 6b87a7c392f84739abf57ddd95a320b355e9fb3ea05a6eb8d4dcf69fb2897fa3
+# Source format: GPUMD tersoff_1988 2 C Si. This is NOT a NEP model.
+# Original numeric parameters preserved; no fitting or substitution performed.
+# Cutoffs: R_LAMMPS=(R_GPUMD+S_GPUMD)/2; D_LAMMPS=(S_GPUMD-R_GPUMD)/2.
+# alpha_GPUMD=lambda3_LAMMPS^m; alpha=0 in every source row.
+# GPUMD format: https://gpumd.org/potentials/tersoff_1988.html
+# LAMMPS format: https://docs.lammps.org/pair_tersoff.html
+# i j k  m gamma lambda3 c d costheta0 n beta lambda2 B R D lambda1 A
+C C C  3 1 0 38049 4.3484 -0.57058 0.72751 0.00000015724 2.2119 346.7 1.95 0.15 3.4879 1393.6
+C C Si  3 1 0 38049 4.3484 -0.57058 0 0 0 0 2.36 0.15 0 0
+C Si C  3 1 0 38049 4.3484 -0.57058 0 0 0 0 1.95 0.15 0 0
+C Si Si  3 1 0 38049 4.3484 -0.57058 0.72751 0.00000015724 1.97205 395.126 2.36 0.15 2.9839 1597.3111
+Si C C  3 1 0 100390 16.217 -0.59825 0.78734 0.0000011 1.97205 395.126 2.36 0.15 2.9839 1597.3111
+Si C Si  3 1 0 100390 16.217 -0.59825 0 0 0 0 2.85 0.15 0 0
+Si Si C  3 1 0 100390 16.217 -0.59825 0 0 0 0 2.36 0.15 0 0
+Si Si Si  3 1 0 100390 16.217 -0.59825 0.78734 0.0000011 1.73222 471.18 2.85 0.15 2.4799 1830.8

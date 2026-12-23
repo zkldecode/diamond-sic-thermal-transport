@@ -1,0 +1,212 @@
+# Complete Si-terminated 3C-SiC/diamond NEMD workflow; NO graphene.
+# Run prepare_model.py first. Keep the potentials directory and all includes.
+# Units: eV, Angstrom, ps, K. Heat flows from SiC to diamond.
+clear
+units metal
+dimension 3
+boundary p p f
+atom_style atomic
+include runtime.inc
+
+read_data 20nm.morse.data nocoeff
+include potential_Siterm.inc
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes one 10000
+timestep ${dt_ps}
+include groups.inc
+
+# Fixed ends are excluded from EVERY integration and thermostat operation.
+# During xy NPT they undergo the same affine xy dilation as the simulation box.
+velocity all set 0.0 0.0 0.0
+fix Freeze Fixed setforce 0.0 0.0 0.0
+compute Tmobile mobile temp
+compute THot Hot temp
+compute TCold Cold temp
+compute KE all ke/atom
+variable kb equal 8.617333262145e-5
+variable Tatom atom c_KE/(1.5*v_kb)
+variable Fmag atom sqrt(fx*fx+fy*fy+fz*fz)
+compute Fmax mobile reduce max v_Fmag
+# Negative GapZ means the materials' z ranges overlap. It is a geometric
+# indicator, not a direct measurement of interatomic separation or mixing.
+variable GapZ equal v_sic_is_lower*(bound(Diamond,zmin)-bound(SiC,zmax))+(1.0-v_sic_is_lower)*(bound(SiC,zmin)-bound(Diamond,zmax))
+compute Emorse all pair morse epair
+compute Edisp all pair table epair
+thermo 1000
+thermo_style custom step temp pe ke etotal c_Fmax c_Emorse c_Edisp v_GapZ pxx pyy pzz pxy lx ly lz xy
+thermo_modify temp Tmobile norm no lost error flush yes
+
+# Energy-minimized starting structure with the prescribed fixed ends.
+min_style cg
+min_modify dmax 0.05
+# etol=0 disables early stopping on a small relative energy change.
+# Inspect the stop reason and c_Fmax; iteration limits or line search can
+# still stop minimization before the force target is reached.
+minimize 0.0 1.0e-4 1000 10000
+minimize 0.0 1.0e-6 10000 100000
+write_data data.equi nocoeff
+reset_timestep 0
+velocity mobile create ${T_equ_K} ${velocity_seed} mom yes rot no dist gaussian
+velocity Fixed set 0.0 0.0 0.0
+
+# 1. xy NPT, default 250 ps. No z pressure control with a nonperiodic z axis.
+fix EQ mobile npt temp ${T_equ_K} ${T_equ_K} ${nh_damp_ps} &
+  x 0.0 0.0 ${pressure_damp_ps} y 0.0 0.0 ${pressure_damp_ps} couple none dilate all
+fix_modify EQ temp Tmobile
+dump NPT all custom ${structure_every} npt.dump id type x y z
+dump_modify NPT sort id
+run ${npt_steps}
+unfix EQ
+undump NPT
+write_data data.after_npt nocoeff
+
+# 2. NVT, default 50 ps. Do not minimize the thermal trajectory afterwards.
+fix EQ mobile nvt temp ${T_equ_K} ${T_equ_K} ${nh_damp_ps}
+# NVT already creates its own temperature compute for the mobile group.
+dump NVT all custom ${structure_every} nvt.dump id type x y z
+dump_modify NVT sort id
+run ${nvt_steps}
+unfix EQ
+undump NVT
+write_data data.after_nvt nocoeff
+
+# 3. Short NVE energy diagnostic, default 10 ps, with NO heat baths.
+# This records drift; it does not automatically certify accuracy or stability.
+reset_timestep 0
+fix CHECK mobile nve
+run 0
+variable Echeck0 equal $(etotal:%.17g)
+variable CheckTime equal step*dt
+variable CheckE equal etotal
+variable CheckT equal c_Tmobile
+variable CheckPE equal pe
+variable CheckKE equal ke
+variable CheckDrift equal (etotal-v_Echeck0)/count(mobile)
+# Preserve the original first three columns and append thermal/structural
+# diagnostics to distinguish energy conservation from continued relaxation.
+fix CHECK_OUT all print 1000 "${CheckTime} ${CheckE} ${CheckDrift} ${CheckT} ${CheckPE} ${CheckKE} ${GapZ}" &
+  file NVE_energy.dat title "# time_ps total_energy_eV drift_eV_per_mobile_atom T_mobile_K PE_eV KE_eV material_z_gap_A" screen no
+dump NVE_CHECK all custom 1000 nve_check.dump id type x y z
+dump_modify NVE_CHECK sort id
+run ${nve_check_steps}
+undump NVE_CHECK
+unfix CHECK_OUT
+unfix CHECK
+print "NVE end-to-start drift per mobile atom (eV): $(v_CheckDrift:%.12g)"
+write_data data.pre_nemd nocoeff
+write_restart restart.pre_nemd
+
+# Record the final fixed simulation box and the temperature-profile geometry.
+variable Area equal lx*ly
+print "# key value; lengths in Angstrom, area in Angstrom^2" file geometry.dat screen no
+print "zlo_A $(zlo:%.17g)" append geometry.dat screen no
+print "zhi_A $(zhi:%.17g)" append geometry.dat screen no
+print "lx_A $(lx:%.17g)" append geometry.dat screen no
+print "ly_A $(ly:%.17g)" append geometry.dat screen no
+print "area_A2 $(v_Area:%.17g)" append geometry.dat screen no
+print "xy_A $(xy:%.17g)" append geometry.dat screen no
+print "bin_width_A $(v_Dz:%.17g)" append geometry.dat screen no
+print "fixed_width_A ${fixed_width_A}" append geometry.dat screen no
+print "bath_width_A ${bath_width_A}" append geometry.dat screen no
+print "initial_interface_center_A ${initial_interface_z}" append geometry.dat screen no
+print "BL1_A $(v_BL1:%.17g)" append geometry.dat screen no
+print "BL2_A $(v_BL2:%.17g)" append geometry.dat screen no
+print "BR1_A $(v_BR1:%.17g)" append geometry.dat screen no
+print "BR2_A $(v_BR2:%.17g)" append geometry.dat screen no
+print "sic_is_lower ${sic_is_lower}" append geometry.dat screen no
+
+# 4. Establish the nonequilibrium temperature gradient, default 250 ps.
+reset_timestep 0
+fix BathHot Hot langevin ${T_hot_K} ${T_hot_K} ${langevin_damp_ps} ${hot_seed} tally yes
+fix BathCold Cold langevin ${T_cold_K} ${T_cold_K} ${langevin_damp_ps} ${cold_seed} tally yes
+fix INTEGRATE mobile nve
+compute Layers all chunk/atom bin/1d z lower ${Dscale} units reduced &
+  nchunk once ids every compress no
+variable Step equal step
+variable RelaxTime equal step*dt
+variable RelaxHot equal f_BathHot
+variable RelaxCold equal f_BathCold
+thermo_style custom step temp c_THot c_TCold pe ke etotal f_BathHot f_BathCold v_GapZ
+thermo_modify temp Tmobile norm no lost error flush yes
+thermo 10000
+fix PROFILE all ave/chunk ${profile_nevery} ${profile_nrepeat} ${profile_nfreq} &
+  Layers v_Tatom norm all ave one file temp_relax.dat
+fix ENERGY all print ${energy_every} "${Step} ${RelaxTime} ${RelaxHot} ${RelaxCold}" &
+  file Ener_equ0.dat title "# step time_ps E_hot_eV E_cold_eV" screen no
+dump RELAX all custom ${structure_every} relax.dump id type x y z
+dump_modify RELAX sort id
+run ${relax_steps}
+unfix PROFILE
+unfix ENERGY
+undump RELAX
+
+# 5. Production, default 250 ps.
+# Keep the existing thermostats/NVE integrator and their random streams.
+# Subtract the energy at the stage boundary; no active-fix timestep reset.
+variable ProdStep0 equal $(step:%.0f)
+variable ProdHot0 equal $(f_BathHot:%.17g)
+variable ProdCold0 equal $(f_BathCold:%.17g)
+variable ProdTime equal (step-v_ProdStep0)*dt
+variable ProdHot equal f_BathHot-v_ProdHot0
+variable ProdCold equal f_BathCold-v_ProdCold0
+fix PROFILE all ave/chunk ${profile_nevery} ${profile_nrepeat} ${profile_nfreq} &
+  Layers v_Tatom norm all ave one file temp_equ.dat
+fix ENERGY all print ${energy_every} "${Step} ${ProdTime} ${ProdHot} ${ProdCold}" &
+  file Ener_equ.dat title "# global_step production_time_ps E_hot_eV E_cold_eV" screen no
+dump PROD all custom ${structure_every} equ.dump id type x y z
+dump_modify PROD sort id
+run ${production_steps}
+unfix PROFILE
+unfix ENERGY
+undump PROD
+write_data data.equil2 nocoeff
+write_restart restart.before_pdos
+
+# 6. Interface velocity sampling, default 20 ps.
+# Determine the interface position from the current material-facing surfaces.
+if "${sic_is_lower} == 1" then &
+  "variable InterfaceZ equal 0.5*(bound(SiC,zmax)+bound(Diamond,zmin))"
+if "${sic_is_lower} == 0" then &
+  "variable InterfaceZ equal 0.5*(bound(SiC,zmin)+bound(Diamond,zmax))"
+# Freeze the window and atom membership for a consistent VACF time series.
+variable InterfaceCenter equal $(v_InterfaceZ:%.17g)
+variable PDOSlo equal v_InterfaceCenter-v_pdos_half_width_A
+variable PDOShi equal v_InterfaceCenter+v_pdos_half_width_A
+if "${PDOSlo} <= ${BL2} || ${PDOShi} >= ${BR1}" then &
+  "print 'ERROR: the PDOS window overlaps a thermostat; revise its width.'" "quit 1"
+region pdos_region block INF INF INF INF ${PDOSlo} ${PDOShi} units box
+group grp_pdos2 region pdos_region
+group pdos_SiC intersect grp_pdos2 SiC
+group pdos_Diamond intersect grp_pdos2 Diamond
+if "$(count(pdos_SiC)) == 0 || $(count(pdos_Diamond)) == 0" then &
+  "print 'ERROR: the PDOS window must contain atoms from both materials.'" "quit 1"
+print "interface_center_A ${InterfaceCenter}" append geometry.dat screen no
+print "pdos_zlo_A ${PDOSlo}" append geometry.dat screen no
+print "pdos_zhi_A ${PDOShi}" append geometry.dat screen no
+print "pdos_sample_dt_ps $(v_pdos_every*dt:%.17g)" append geometry.dat screen no
+write_dump grp_pdos2 custom pdos_selection.dump id type x y z modify sort id
+dump VEL grp_pdos2 custom ${pdos_every} velocity_local2.dump id type vx vy vz
+dump_modify VEL sort id format line "%d %d %.10g %.10g %.10g"
+# Optional total-force trajectory. It is NOT an interfacial SHC decomposition.
+if "${dump_total_forces} == 1" then &
+  "dump FORCE grp_pdos2 custom ${pdos_every} force_local2.dump id type x y z fx fy fz" &
+  "dump_modify FORCE sort id"
+variable PDOSstep0 equal $(step:%.0f)
+variable PDOSHot0 equal $(f_BathHot:%.17g)
+variable PDOSCold0 equal $(f_BathCold:%.17g)
+variable PDOStime equal (step-v_PDOSstep0)*dt
+variable PDOSHot equal f_BathHot-v_PDOSHot0
+variable PDOSCold equal f_BathCold-v_PDOSCold0
+fix PDOS_ENERGY all print ${energy_every} "${Step} ${PDOStime} ${PDOSHot} ${PDOSCold}" &
+  file Ener_pdos.dat title "# global_step pdos_time_ps E_hot_eV E_cold_eV" screen no
+run ${pdos_steps}
+unfix PDOS_ENERGY
+undump VEL
+if "${dump_total_forces} == 1" then "undump FORCE"
+write_data data.final nocoeff
+write_restart restart.final
+unfix INTEGRATE
+unfix BathHot
+unfix BathCold
+unfix Freeze
+print "Si-terminated Morse+C6 NEMD and velocity sampling finished."

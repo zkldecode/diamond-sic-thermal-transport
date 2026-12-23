@@ -1,0 +1,20 @@
+# key value; lengths in Angstrom, area in Angstrom^2
+zlo_A 0
+zhi_A 398.03542320000003
+lx_A 21.83300019105458
+ly_A 23.271372324122808
+area_A2 508.08387639867601
+xy_A 0
+bin_width_A 5.03842307848101
+fixed_width_A 5.03975
+bath_width_A 15.11925
+initial_interface_center_A 198.4391483
+BL1_A 5.0397499999999997
+BL2_A 20.158999999999999
+BR1_A 377.87642319999998
+BR2_A 392.9956732
+sic_is_lower 1
+interface_center_A 199.317773727381
+pdos_zlo_A 189.317773727381
+pdos_zhi_A 209.317773727381
+pdos_sample_dt_ps 0.0025000000000000001

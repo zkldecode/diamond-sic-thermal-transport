@@ -1,0 +1,122 @@
+# Direct Si-terminated diamond/SiC: full original hybrid potential.
+# Fixed initial-gap cases constrain end z throughout minimization and dynamics.
+clear
+units metal
+dimension 3
+atom_style atomic
+boundary p p s
+include runtime.inc
+read_data 20nm.morse.data nocoeff
+include potential_Siterm.inc
+include groups.inc
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes one 10000
+timestep ${dt_ps}
+fix Raw all store/force
+fix Freeze Fixed setforce @END_FORCE@
+velocity all set 0 0 0
+compute Tmobile mobile temp
+compute TAll all temp
+compute PAll all pressure TAll
+compute THot Hot temp
+compute TCold Cold temp
+compute KE all ke/atom
+compute KEtotal all reduce sum c_KE
+compute FD Diamond reduce sum f_Raw[1] f_Raw[2] f_Raw[3]
+compute FS SiC reduce sum f_Raw[1] f_Raw[2] f_Raw[3]
+compute Zdia PlaneDiamond reduce ave z
+compute Zsic PlaneSiC reduce ave z
+variable Gap equal c_Zdia-c_Zsic
+variable Center equal 0.5*(c_Zdia+c_Zsic)
+variable Area equal lx*ly
+variable Traction equal c_FD[3]/v_Area*160.2176634
+variable Ephysical equal pe+c_KEtotal
+variable Fmag atom sqrt(fx*fx+fy*fy+fz*fz)
+compute Fmax all reduce max v_Fmag
+thermo 1000
+thermo_style custom step temp c_Tmobile pe c_KEtotal v_Ephysical c_Fmax v_Gap pxx pyy pzz lx ly
+thermo_modify temp Tmobile norm no lost error flush yes
+min_style cg
+min_modify dmax 0.05
+minimize 0.0 1.0e-4 1000 10000
+minimize 0.0 1.0e-6 10000 100000
+write_data data.minimized nocoeff
+reset_timestep 0
+velocity mobile create ${T_equ_K} ${velocity_seed} mom yes rot no dist gaussian
+velocity Fixed set 0 0 0
+@END_INTEGRATE@
+fix EQ mobile npt temp ${T_equ_K} ${T_equ_K} ${nh_damp_ps} &
+ x 0.0 0.0 ${pressure_damp_ps} y 0.0 0.0 ${pressure_damp_ps} couple none dilate all
+fix_modify EQ temp Tmobile
+run ${npt_steps}
+unfix EQ
+write_data data.after_npt nocoeff
+fix EQ mobile nvt temp ${T_equ_K} ${T_equ_K} ${nh_damp_ps}
+run ${nvt_steps}
+unfix EQ
+write_data data.after_nvt nocoeff
+fix INTEGRATE mobile nve
+variable E0 equal $(v_Ephysical:%.17g)
+variable Drift equal (v_Ephysical-v_E0)/count(all)
+variable Step equal step
+fix NVELOG all print 1000 "${Step} ${Drift}" file energy_drift.dat screen no &
+ title "# step drift_eV_per_atom"
+run ${nve_check_steps}
+unfix NVELOG
+write_data data.pre_nemd nocoeff
+fix BathHot Hot langevin ${T_hot_K} ${T_hot_K} ${langevin_damp_ps} ${hot_seed} tally yes
+fix BathCold Cold langevin ${T_cold_K} ${T_cold_K} ${langevin_damp_ps} ${cold_seed} tally yes
+thermo_style custom step temp c_Tmobile c_THot c_TCold pe f_BathHot f_BathCold v_Gap v_Traction pzz
+run ${relax_steps}
+write_restart restart.shc_start
+write_data data.shc_start nocoeff
+
+# Freeze atom membership after establishing the nonequilibrium state.
+# Full interface cutoff (12 A) plus a 4 A guard, independently on both sides.
+variable CapLo equal $(bound(Diamond,zmin)-12.0-@capture_padding_A@:%.17g)
+variable CapHi equal $(bound(SiC,zmax)+12.0+@capture_padding_A@:%.17g)
+region Capture block INF INF INF INF ${CapLo} ${CapHi} units box
+group SHC region Capture
+group ExD subtract Diamond SHC
+group ExS subtract SiC SHC
+variable CoverD equal bound(ExD,zmin)-bound(SiC,zmax)-12.0
+variable CoverS equal bound(Diamond,zmin)-bound(ExS,zmax)-12.0
+variable Coverage equal 0.5*(v_CoverD+v_CoverS-abs(v_CoverD-v_CoverS))
+fix CoverCheck all halt @sample_every@ v_Coverage < 0.0 error hard
+write_dump SHC custom selection.dump id type x y z modify sort id
+
+# Temperature profiles and bath work use precisely the SHC sampling window.
+variable StartStep equal $(step:%.0f)
+variable SampleTime equal (step-v_StartStep)*dt
+variable EH equal f_BathHot
+variable EC equal f_BathCold
+variable PZZ equal c_PAll[3]
+variable FDX equal c_FD[1]
+variable FDY equal c_FD[2]
+variable FDZ equal c_FD[3]
+variable ZS equal c_Zsic
+variable ZD equal c_Zdia
+variable HBedge equal bound(Hot,zmax)
+variable CBedge equal bound(Cold,zmin)
+variable kb equal 8.617333262145e-5
+variable Tatom atom c_KE/(1.5*v_kb)
+variable ProfileLo equal $(bound(mobile,zmin)-0.001:%.17g)
+variable ProfileHi equal $(bound(mobile,zmax)+0.001:%.17g)
+compute Layers mobile chunk/atom bin/1d z ${ProfileLo} 5.0 units box &
+ bound z ${ProfileLo} ${ProfileHi} nchunk once ids every compress no discard yes
+fix Profile mobile ave/chunk ${profile_nevery} ${profile_nrepeat} ${profile_nfreq} &
+ Layers v_Tatom norm all ave one file temperature_profile.dat
+fix BathLog all print ${energy_every} "${Step} ${SampleTime} ${EH} ${EC}" &
+ file bath_energy.dat title "# step time_ps Ehot_eV Ecold_eV" screen no
+fix StateLog all print ${energy_every} "${Step} ${SampleTime} ${Area} ${ZS} ${ZD} ${FDX} ${FDY} ${FDZ} ${Traction} ${PZZ} ${HBedge} ${CBedge} ${Coverage}" &
+ file state.dat title "# step time_ps area_A2 Zsic_A Zdia_A Fdia_x_eV_A Fdia_y_eV_A Fdia_z_eV_A traction_GPa pzz_bar hot_upper_A cold_lower_A cutoff_guard_A" screen no
+dump Traj SHC ${dump_style} ${shc_every} ${dump_file} id type x y z vx vy vz
+dump_modify Traj sort id format line "%d %d %.15g %.15g %.15g %.15g %.15g %.15g"
+run @sampling_steps@
+undump Traj
+unfix Profile
+unfix BathLog
+unfix StateLog
+write_data data.final nocoeff
+write_restart restart.final
+print "SHC_SAMPLING_COMPLETE"

@@ -1,0 +1,29 @@
+# Separate energy minimization of the pre-NEMD thermal structure.
+# This process does not change any saved NEMD trajectory or checkpoint.
+# The Slurm script runs it after the main simulation succeeds.
+clear
+units metal
+dimension 3
+boundary p p s
+atom_style atomic
+include runtime.inc
+read_data data.pre_nemd nocoeff
+include potential_Siterm.inc
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes one 10000
+include groups.inc
+velocity all set 0.0 0.0 0.0
+fix Freeze Fixed setforce 0.0 0.0 NULL
+variable Fmag atom sqrt(fx*fx+fy*fy+fz*fz)
+compute Fmax all reduce max v_Fmag
+thermo 1000
+thermo_style custom step pe c_Fmax
+thermo_modify norm no lost error flush yes
+min_style cg
+min_modify dmax 0.05
+minimize 0.0 1.0e-4 1000 10000
+minimize 0.0 1.0e-6 10000 100000
+velocity all set 0.0 0.0 0.0
+write_data data.equi1 nocoeff
+write_dump all custom reference_0K.dump id type x y z modify sort id
+print "Energy-minimized reference saved as data.equi1; inspect convergence in the log."

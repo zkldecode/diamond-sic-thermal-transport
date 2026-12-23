@@ -1,0 +1,135 @@
+# Generated run.inc selects geometry, seeds, protocol lengths and end constraint.
+clear
+units metal
+dimension 3
+atom_style atomic
+include run.inc
+boundary p p ${zboundary}
+read_data model.data nocoeff
+include interaction.inc
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes one 10000
+timestep 0.0005
+include groups.inc
+# Raw conservative forces are captured before constraints, thermostats or integration fixes.
+fix Raw all store/force
+velocity all set 0.0 0.0 0.0
+fix Freeze Fixed setforce 0.0 0.0 ${holdz}
+compute Tmobile mobile temp
+compute Thot Hot temp
+compute Tcold Cold temp
+compute TAll all temp
+compute PAll all pressure TAll
+compute KEatom all ke/atom
+compute KEtot all reduce sum c_KEatom
+variable Tatom atom c_KEatom/(1.5*8.617333262145e-5)
+compute FD Diamond reduce sum f_Raw[3]
+compute FS SiC reduce sum f_Raw[3]
+compute Zdia PlaneDiamond reduce ave z
+compute Zsic PlaneSiC reduce ave z
+variable Gap equal c_Zdia-c_Zsic
+variable Center equal 0.5*(c_Zdia+c_Zsic)
+variable EdgeCenter equal 0.5*(bound(SiC,zmax)+bound(Diamond,zmin))
+variable LowerBath equal bound(bath_lower,zmax)
+variable UpperBath equal bound(bath_upper,zmin)
+variable Area equal lx*ly
+variable Traction equal c_FD/v_Area*160.2176634
+variable Residual equal c_FD+c_FS
+variable ResidualAbs equal abs(v_Residual)
+variable Pbox equal pzz*0.0001
+variable PallGPa equal c_PAll[3]*0.0001
+variable Ephys equal pe+c_KEtot
+# Count cross-material pairs once, from diamond carbon. Common diagnostic for both models.
+compute NearSi Diamond coord/atom cutoff 2.51 3
+compute NearC Diamond coord/atom cutoff 2.10 2
+compute Nsi Diamond reduce sum c_NearSi
+compute Nc Diamond reduce sum c_NearC
+variable Contact equal "(c_Nsi+c_Nc)>0"
+thermo ${thermofreq}
+thermo_style custom step temp pe c_KEtot v_Ephys pxx pyy pzz lx ly lz v_Gap c_Nsi c_Nc
+thermo_modify temp Tmobile norm no lost error flush yes
+# Initial contact is informative even if the gap closes on relaxation.
+run 0
+print "initial_gap_A $(v_Gap:%.15g) initial_CSi_pairs $(c_Nsi:%.0f) initial_CC_pairs $(c_Nc:%.0f)" file initial_contact.txt screen no
+min_style cg
+min_modify dmax 0.05
+minimize 0.0 1.0e-4 ${min1} ${eval1}
+minimize 0.0 1.0e-6 ${min2} ${eval2}
+write_data data.minimized nocoeff
+reset_timestep 0
+velocity mobile create 300.0 ${velocity_seed} mom yes rot no dist gaussian
+velocity Fixed set 0.0 0.0 0.0
+if "${released} == 1" then "fix EndZ Fixed nve"
+
+variable stage string npt
+fix EQ mobile npt temp 300 300 0.05 x 0.0 0.0 1.0 y 0.0 0.0 1.0 couple none dilate all
+fix_modify EQ temp Tmobile
+include monitor.inc
+run ${npt}
+unfix Monitor
+unfix EQ
+variable stage delete
+variable stage string nvt
+fix EQ mobile nvt temp 300 300 0.05
+include monitor.inc
+variable Step equal step
+fix Pseries all print ${thermofreq} "${Step} ${Pbox} ${PallGPa}" file nvt_pressure.dat screen no &
+  title "# Step Pzz_thermo_GPa Pzz_all_GPa"
+run ${nvt}
+unfix Pseries
+unfix Monitor
+unfix EQ
+write_data data.after_nvt nocoeff
+variable stage delete
+reset_timestep 0
+fix Integrate mobile nve
+variable Clock equal step*dt
+fix Echeck all print ${thermofreq} "${Step} ${Clock} ${Ephys}" file nve_energy.dat screen no &
+  title "# Step time_ps total_PE_plus_all_KE_eV"
+run ${nve}
+unfix Echeck
+unfix Integrate
+reset_timestep 0
+print "# fixed geometry for the production thermal fit" file geometry.dat screen no
+print "area_A2 $(v_Area:%.17g)" append geometry.dat screen no
+print "zlo_A $(zlo:%.17g)" append geometry.dat screen no
+print "zhi_A $(zhi:%.17g)" append geometry.dat screen no
+print "BL2_A $(v_BL2:%.17g)" append geometry.dat screen no
+print "BR1_A $(v_BR1:%.17g)" append geometry.dat screen no
+fix BathHot Hot langevin 350 350 0.1 ${hot_seed} tally yes
+fix BathCold Cold langevin 250 250 0.1 ${cold_seed} tally yes
+fix Integrate mobile nve
+variable stage string establish
+include monitor.inc
+# Record the early contact test at 25 ps even if the default full run continues.
+fix Probe all ave/time ${sample} ${nprobe} ${probe} v_Contact ave one
+run ${probe}
+print "sampled_contact_fraction_first_probe $(f_Probe:%.15g)" file probe.txt screen no
+unfix Probe
+# The two runs retain thermostat and integrator instances and RNG streams.
+run ${rest}
+unfix Monitor
+variable stage delete
+variable stage string production
+include monitor.inc
+# Original fixed profiles used 40 reduced bins. Released profiles used absolute
+# bins and excluded the partially constrained ends. Bath exclusion in analysis
+# follows the corresponding archived protocol.
+if "${released} == 1" then &
+  "compute Layers mobile chunk/atom bin/1d z ${Z1} ${Dz} units box bound z $(v_Z1+0.5*v_Dz:%.17g) $(v_Z2-0.5*v_Dz:%.17g) nchunk once ids every compress no discard yes" &
+else &
+  "compute Layers all chunk/atom bin/1d z lower ${Dscale} units reduced nchunk once ids every compress no"
+fix Profile ${profgroup} ave/chunk ${sample} ${nsprof} ${block} Layers v_Tatom norm all ave one file profile.dat
+variable Tprod equal (step-v_relax)*dt
+variable Qhot equal -f_BathHot
+variable Qcold equal -f_BathCold
+variable TH equal c_Thot
+variable TC equal c_Tcold
+fix Energy all print ${outfreq} "${Step} ${Tprod} ${Qhot} ${Qcold} ${EdgeCenter} ${TH} ${TC}" &
+  file energy.dat title "# Step time_ps Qhot_to_atoms_eV Qcold_to_atoms_eV edge_center_A Thot_K Tcold_K" screen no
+run ${production}
+unfix Profile
+unfix Energy
+unfix Monitor
+write_data data.final nocoeff
+print "NEMD_COMPLETE" file completed.txt screen no

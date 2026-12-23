@@ -1,0 +1,9 @@
+T_K,initial_gap_A,stage,window_ps,replicate,global_Pzz_GPa,local_traction_GPa
+300,0.8,NPT,125,seed 1,5.525943877689243,
+300,0.8,NVT,25,seed 1,5.53273198235294,
+300,0.8,NVT,25,mean of three independent seeds,5.559833567973857,
+300,0.8,steady-state SHC,100,seed 1 (1231),5.657342984017267,6.130029299422951
+300,3.6,NPT,125,seed 1,-1.8540785219123508,
+300,3.6,NVT,25,seed 1,-1.8142950627450976,
+300,3.6,NVT,25,mean of three independent seeds,-1.8151749045751635,
+300,3.6,steady-state SHC,100,seed 1 (1231),-1.6948960283751164,-1.1498709103988425

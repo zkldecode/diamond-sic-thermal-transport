@@ -1,0 +1,68 @@
+{
+  "velocity_seed": 1231,
+  "hot_seed": 14565,
+  "cold_seed": 16576,
+  "dt_ps": 0.0005,
+  "npt_steps": 500000,
+  "nvt_steps": 100000,
+  "nve_check_steps": 20000,
+  "relax_steps": 500000,
+  "sampling_steps": 200000,
+  "sample_every": 5,
+  "fft_block_samples": 2000,
+  "profile_every": 100,
+  "profile_repeat": 50,
+  "profile_frequency": 5000,
+  "energy_every": 1000,
+  "capture_padding_A": 4.0,
+  "fit_exclude_interface_A": 10.0,
+  "fit_exclude_bath_A": 5.0,
+  "closure_warning_fraction": 0.05,
+  "force_relative_tolerance": 1e-06,
+  "force_absolute_tolerance_eV_A": 1e-06,
+  "prefer_gzip_dump": true,
+  "free_temperatures_K": [
+    250,
+    300,
+    350,
+    450
+  ],
+  "fixed_cases": [
+    {
+      "temperature_K": 250,
+      "initial_gap_A": 0.8
+    },
+    {
+      "temperature_K": 250,
+      "initial_gap_A": 3.6
+    },
+    {
+      "temperature_K": 300,
+      "initial_gap_A": 0.8
+    },
+    {
+      "temperature_K": 300,
+      "initial_gap_A": 3.6
+    },
+    {
+      "temperature_K": 450,
+      "initial_gap_A": 0.8
+    },
+    {
+      "temperature_K": 450,
+      "initial_gap_A": 2.4
+    },
+    {
+      "temperature_K": 450,
+      "initial_gap_A": 3.6
+    }
+  ],
+  "case_name": "FixedZ_T450K_d2p4A_seed1",
+  "temperature_K": 450,
+  "boundary_mode": "fixed",
+  "initial_gap_A": 2.4,
+  "original_gap_A": 1.9997728000000023,
+  "diamond_rigid_shift_A": 0.40022719999999756,
+  "seed_label": "seed1",
+  "source_model_sha256": "8475b0c988426faa92bb26c1e9bf67063bc4c9d2c3c54b87fc450df0ab3115e0"
+}

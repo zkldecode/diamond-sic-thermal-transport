@@ -1,0 +1,19 @@
+{
+  "description": "Initial values for two independent termination-specific effective Morse+damped-C6 fits for diamond(111)/3C-SiC(111). Cterm activates only pair 1-2; Siterm activates only pair 1-3.",
+  "fit_mode": "independent_termination_specific",
+  "pair_1_2": "Cterm-only effective C(diamond)-C(terminal SiC) interaction",
+  "pair_1_3": "Siterm-only effective C(diamond)-Si(terminal SiC) interaction",
+  "D0_CC_eV": 3.67509216732702,
+  "alpha_CC_invA": 2.70494035254935,
+  "r0_CC_A": 1.306923208242131,
+  "D0_CSi_eV": 0.6228883105145654,
+  "alpha_CSi_invA": 2.847324128308534,
+  "r0_CSi_A": 1.7530543356732189,
+  "cutoff_A": 12.0,
+  "parameters_are_placeholders": false,
+  "C6_CC_eV_A6": 12.82492600672392,
+  "Rdamp_CC_A": 2.5,
+  "C6_CSi_eV_A6": 42.90379885923217,
+  "Rdamp_CSi_A": 3.0,
+  "dispersion_model": "rational_damped_C6_force_shifted"
+}

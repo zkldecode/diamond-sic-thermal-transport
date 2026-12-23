@@ -1,0 +1,52 @@
+{
+  "model": "direct Si-terminated SiC/diamond; no graphene",
+  "input_types": 3,
+  "output_type_counts": {
+    "1": 8820,
+    "2": 2560,
+    "3": 2560
+  },
+  "sic_side": "lower",
+  "classification_plane_z_A": 100.7310307,
+  "initial_interface_center_z_A": 100.7310307,
+  "interface_gap_A": 2.4000000000000057,
+  "termination_check": "Si only in the outermost 0.20 Angstrom of SiC",
+  "box_bounds_A": {
+    "x": [
+      0.0,
+      21.5384
+    ],
+    "y": [
+      0.0,
+      23.6131
+    ],
+    "z": [
+      0.0,
+      201.9902272
+    ]
+  },
+  "tilt_A": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "input_cell_format": "bounds",
+  "bin_width_A": 5.04975568,
+  "fixed_width_A": 5.03975,
+  "bath_width_A": 15.11925,
+  "region_boundaries_A": {
+    "BL1": 5.03975,
+    "BL2": 20.159,
+    "BR1": 181.8312272,
+    "BR2": 196.9504772
+  },
+  "region_counts": {
+    "fixed_L": 256,
+    "fixed_R": 360,
+    "bath_lower": 768,
+    "bath_upper": 1440
+  },
+  "old_coefficients_removed": false,
+  "coordinates_and_ids_preserved": true,
+  "note": "Initial geometry check only; no MD or force evaluation performed."
+}

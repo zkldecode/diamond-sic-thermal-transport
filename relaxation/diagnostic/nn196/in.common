@@ -1,0 +1,11 @@
+units metal
+dimension 3
+boundary p p p
+atom_style atomic
+read_data model.data
+include potential_Siterm.inc
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes one 10000 page 100000
+thermo 50
+thermo_style custom step pe fmax fnorm
+thermo_modify norm no lost error flush yes

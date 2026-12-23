@@ -1,0 +1,29 @@
+Spacing in A, traction in GPa, force in eV/A, resistance in m2 K/GW.
+Frozen Top DFT 1.4597005008277786
+Frozen Top Morse+C6 1.4601356401840753
+Top initial contact C / Si counts 25 16 same-material coordination [[1], [1]]
+Transport initial contact C / Si counts 90 64 same-material coordination [[3], [3]]
+Transport rigid root, relaxed d, decrease 1.3940255217849058 1.0538026965185168 0.34022282526638903
+Relaxed max free force and traction 1.2942632518509666e-07 -4.042598801486044e-08
+Contact-plane z SDs (C,Si) 0.16599537010893037 0.10887851175913005
+Rigid d and traction close to relaxed d [  1.0538027  494.70825932]
+nn196 initial contact C / Si counts 25 16 same-material coordination [[3], [3]]
+nn196 maximum free force 0.009941332609177792 d 1.0682598753458947
+top196 initial contact C / Si counts 25 16 same-material coordination [[1], [1]]
+top196 maximum free force 0.2169326836301853 d EXCLUDED - failed convergence
+Fig. 6 NEMD range 1.0574937128 1.1069441077
+free d / traction / R, mean [1.10379651 0.02277    0.88976324] sample SD [0.00492999 0.05329531 0.04819707]
+fixed0p8 d / traction / R, mean [1.01375039 6.20614279 0.88366848] sample SD [0.0029877  0.02665839 0.03750181]
+fixed3p6 d / traction / R, mean [ 1.11212553 -1.39170959  0.8758468 ] sample SD [0.00474165 0.03198769 0.02958806]
+Checking each seed against the archived stage averages
+250 NPT mean spacing and traction [ 1.05819269 -0.02282187] SD [0.00475492 0.02200229]
+250 NEMD mean spacing and traction [1.05749371 0.0145216 ] SD [0.00577805 0.01808825]
+300 NPT mean spacing and traction [1.08020375 0.01214791] SD [0.01010303 0.0581703 ]
+300 NEMD mean spacing and traction [1.09871204 0.00731531] SD [0.00920997 0.00839922]
+350 NPT mean spacing and traction [1.10640868 0.00697635] SD [0.00687222 0.02177691]
+350 NEMD mean spacing and traction [1.10694411 0.03211833] SD [0.0054141  0.04040857]
+400 NPT mean spacing and traction [ 1.10698209 -0.02584784] SD [0.00422676 0.09370053]
+400 NEMD mean spacing and traction [1.10215633 0.03044254] SD [0.00286627 0.0519618 ]
+450 NPT mean spacing and traction [1.10265389 0.01177749] SD [0.00600717 0.0387081 ]
+450 NEMD mean spacing and traction [1.09586862 0.02845592] SD [0.00122273 0.04559683]
+All 30 stage records match Fig. 6(c,d) data.

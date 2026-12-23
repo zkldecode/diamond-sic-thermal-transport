@@ -1,0 +1,68 @@
+[
+  {
+    "name": "FreeZ_T250K_seed1",
+    "temperature_K": 250,
+    "boundary_mode": "free",
+    "initial_gap_A": 1.9997728000000023
+  },
+  {
+    "name": "FreeZ_T300K_seed1",
+    "temperature_K": 300,
+    "boundary_mode": "free",
+    "initial_gap_A": 1.9997728000000023
+  },
+  {
+    "name": "FreeZ_T350K_seed1",
+    "temperature_K": 350,
+    "boundary_mode": "free",
+    "initial_gap_A": 1.9997728000000023
+  },
+  {
+    "name": "FreeZ_T450K_seed1",
+    "temperature_K": 450,
+    "boundary_mode": "free",
+    "initial_gap_A": 1.9997728000000023
+  },
+  {
+    "name": "FixedZ_T250K_d0p8A_seed1",
+    "temperature_K": 250,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 0.8
+  },
+  {
+    "name": "FixedZ_T250K_d3p6A_seed1",
+    "temperature_K": 250,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 3.6
+  },
+  {
+    "name": "FixedZ_T300K_d0p8A_seed1",
+    "temperature_K": 300,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 0.8
+  },
+  {
+    "name": "FixedZ_T300K_d3p6A_seed1",
+    "temperature_K": 300,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 3.6
+  },
+  {
+    "name": "FixedZ_T450K_d0p8A_seed1",
+    "temperature_K": 450,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 0.8
+  },
+  {
+    "name": "FixedZ_T450K_d2p4A_seed1",
+    "temperature_K": 450,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 2.4
+  },
+  {
+    "name": "FixedZ_T450K_d3p6A_seed1",
+    "temperature_K": 450,
+    "boundary_mode": "fixed",
+    "initial_gap_A": 3.6
+  }
+]

@@ -1,0 +1,179 @@
+# Released-end Si-terminated interface. Bath bias and seeds are in runtime.inc.
+# Units: eV, Angstrom, ps, K. Heat flows from SiC to diamond.
+clear
+units metal
+dimension 3
+boundary p p s
+atom_style atomic
+include runtime.inc
+
+read_data 20nm.morse.data nocoeff
+include potential_Siterm.inc
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes one 10000
+timestep ${dt_ps}
+include groups.inc
+
+# Legacy Fixed group: constrain x/y only; integrate its free z DOF with EndZ.
+# During xy NPT the ends also undergo affine xy dilation with the box.
+# Capture physical forces BEFORE setforce and Langevin modify them.
+fix RawForces all store/force
+velocity all set 0.0 0.0 0.0
+fix Freeze Fixed setforce 0.0 0.0 NULL
+compute Tmobile mobile temp
+compute THot Hot temp
+compute TCold Cold temp
+compute KE all ke/atom
+variable kb equal 8.617333262145e-5
+variable Tatom atom c_KE/(1.5*v_kb)
+variable Fmag atom sqrt(fx*fx+fy*fy+fz*fz)
+compute Fmax all reduce max v_Fmag
+# Negative GapZ means the materials' z ranges overlap. It is a geometric
+# indicator, not a direct measurement of interatomic separation or mixing.
+variable GapZ equal v_sic_is_lower*(bound(Diamond,zmin)-bound(SiC,zmax))+(1.0-v_sic_is_lower)*(bound(SiC,zmin)-bound(Diamond,zmax))
+compute Emorse all pair morse epair
+compute Edisp all pair table epair
+include stress.inc
+thermo 1000
+thermo_style custom step temp pe c_KEall v_ETotal c_Fmax c_Emorse c_Edisp v_GapZ pxx pyy pzz pxy lx ly lz xy
+thermo_modify temp Tmobile norm no lost error flush yes
+
+# Energy-minimized starting structure; end atoms can relax in z.
+min_style cg
+min_modify dmax 0.05
+# etol=0 disables early stopping on a small relative energy change.
+# Inspect the stop reason and c_Fmax; iteration limits or line search can
+# still stop minimization before the force target is reached.
+minimize 0.0 1.0e-4 1000 10000
+minimize 0.0 1.0e-6 10000 100000
+reset_timestep 0
+velocity mobile create ${T_equ_K} ${velocity_seed} mom yes rot no dist gaussian
+velocity Fixed set 0.0 0.0 0.0
+fix EndZ Fixed nve
+
+# 1. xy NPT, default 250 ps. No z pressure control with a nonperiodic z axis.
+fix EQ mobile npt temp ${T_equ_K} ${T_equ_K} ${nh_damp_ps} &
+  x 0.0 0.0 ${pressure_damp_ps} y 0.0 0.0 ${pressure_damp_ps} couple none dilate all
+fix_modify EQ temp Tmobile
+variable StressFile string interface_npt.dat
+include stress_monitor.inc
+run ${npt_steps}
+unfix STRESS_OUT
+variable StressFile delete
+unfix EQ
+
+# 2. NVT, default 50 ps. Do not minimize the thermal trajectory afterwards.
+fix EQ mobile nvt temp ${T_equ_K} ${T_equ_K} ${nh_damp_ps}
+# NVT already creates its own temperature compute for the mobile group.
+variable StressFile string interface_nvt.dat
+include stress_monitor.inc
+run ${nvt_steps}
+unfix STRESS_OUT
+variable StressFile delete
+unfix EQ
+
+# 3. Short NVE energy diagnostic, default 10 ps, with NO heat baths.
+# This records drift; it does not automatically certify accuracy or stability.
+# Capture the completed NVT energy before resetting the timestep.
+variable Echeck0 equal $(v_ETotal:%.17g)
+reset_timestep 0
+fix CHECK mobile nve
+variable CheckTime equal step*dt
+variable CheckE equal v_ETotal
+variable CheckT equal c_Tmobile
+variable CheckPE equal pe
+variable CheckKE equal c_KEall
+variable CheckDrift equal (v_ETotal-v_Echeck0)/count(all)
+# Preserve the original first three columns and append thermal/structural
+# diagnostics to distinguish energy conservation from continued relaxation.
+fix CHECK_OUT all print 1000 "${CheckTime} ${CheckE} ${CheckDrift} ${CheckT} ${CheckPE} ${CheckKE} ${GapZ}" &
+  file NVE_energy.dat title "# time_ps total_energy_eV drift_eV_per_atom T_mobile_K PE_eV KE_eV material_z_gap_A" screen no
+variable StressFile string interface_nve.dat
+include stress_monitor.inc
+run ${nve_check_steps}
+unfix STRESS_OUT
+variable StressFile delete
+unfix CHECK_OUT
+unfix CHECK
+print "NVE end-to-start drift per atom (eV): $(v_CheckDrift:%.12g)"
+
+# Record geometry at the start of NEMD; z remains shrink-wrapped thereafter.
+print "# key value; lengths in Angstrom, area in Angstrom^2" file geometry.dat screen no
+print "zlo_A $(zlo:%.17g)" append geometry.dat screen no
+print "zhi_A $(zhi:%.17g)" append geometry.dat screen no
+print "lx_A $(lx:%.17g)" append geometry.dat screen no
+print "ly_A $(ly:%.17g)" append geometry.dat screen no
+print "area_A2 $(v_Area:%.17g)" append geometry.dat screen no
+print "xy_A $(xy:%.17g)" append geometry.dat screen no
+print "bin_width_A $(v_Dz:%.17g)" append geometry.dat screen no
+print "profile_coordinates_A 1" append geometry.dat screen no
+print "profile_zlo_A ${Z1}" append geometry.dat screen no
+print "profile_zhi_A ${Z2}" append geometry.dat screen no
+print "fixed_width_A ${fixed_width_A}" append geometry.dat screen no
+print "bath_width_A ${bath_width_A}" append geometry.dat screen no
+print "initial_interface_center_A ${initial_interface_z}" append geometry.dat screen no
+print "BL1_A $(v_BL1:%.17g)" append geometry.dat screen no
+print "BL2_A $(v_BL2:%.17g)" append geometry.dat screen no
+print "BR1_A $(v_BR1:%.17g)" append geometry.dat screen no
+print "BR2_A $(v_BR2:%.17g)" append geometry.dat screen no
+print "sic_is_lower ${sic_is_lower}" append geometry.dat screen no
+
+# 4. Establish the nonequilibrium temperature gradient, default 250 ps.
+reset_timestep 0
+fix BathHot Hot langevin ${T_hot_K} ${T_hot_K} ${langevin_damp_ps} ${hot_seed} tally yes
+fix BathCold Cold langevin ${T_cold_K} ${T_cold_K} ${langevin_damp_ps} ${cold_seed} tally yes
+fix INTEGRATE mobile nve
+# Absolute bins must not expand/contract with the shrink-wrapped z box.
+# End atoms have only one kinetic DOF and are excluded from 3-DOF profiles.
+# Bound at the outer bin CENTERS to avoid an extra bin from roundoff.
+compute Layers mobile chunk/atom bin/1d z ${Z1} ${Dz} units box &
+  bound z $(v_Z1+0.5*v_Dz:%.17g) $(v_Z2-0.5*v_Dz:%.17g) &
+  nchunk once ids every compress no discard yes
+variable Step equal step
+variable RelaxTime equal step*dt
+variable RelaxHot equal f_BathHot
+variable RelaxCold equal f_BathCold
+thermo_style custom step temp c_THot c_TCold pe c_KEall v_ETotal f_BathHot f_BathCold v_GapZ v_Pnormal c_TEndZ v_EndSpan
+thermo_modify temp Tmobile norm no lost error flush yes
+thermo 10000
+fix PROFILE mobile ave/chunk ${profile_nevery} ${profile_nrepeat} ${profile_nfreq} &
+  Layers v_Tatom norm all ave one file temp_relax.dat
+fix ENERGY all print ${energy_every} "${Step} ${RelaxTime} ${RelaxHot} ${RelaxCold}" &
+  file Ener_equ0_raw.dat title "# step time_ps E_hot_raw_eV E_cold_raw_eV" screen no
+variable StressFile string interface_relax.dat
+include stress_monitor.inc
+run ${relax_steps}
+unfix STRESS_OUT
+variable StressFile delete
+unfix PROFILE
+unfix ENERGY
+
+# 5. Production, default 250 ps.
+# Keep the existing thermostats/NVE integrator and their random streams.
+# Store the signed cumulative tallies. The analysis removes each production offset.
+variable ProdStep0 equal $(step:%.0f)
+variable ProdTime equal (step-v_ProdStep0)*dt
+variable ProdHot equal f_BathHot
+variable ProdCold equal f_BathCold
+fix PROFILE mobile ave/chunk ${profile_nevery} ${profile_nrepeat} ${profile_nfreq} &
+  Layers v_Tatom norm all ave one file temp_equ.dat
+fix ENERGY all print ${energy_every} "${Step} ${ProdTime} ${ProdHot} ${ProdCold}" &
+  file Ener_equ_raw.dat title "# global_step production_time_ps E_hot_raw_eV E_cold_raw_eV" screen no
+variable StressFile string interface_production.dat
+include stress_monitor.inc
+fix BATH_T all ave/time ${profile_nevery} ${stress_nrepeat} ${energy_every} c_THot c_TCold file bath_temperatures.dat
+run ${production_steps}
+unfix BATH_T
+unfix STRESS_OUT
+variable StressFile delete
+unfix PROFILE
+unfix ENERGY
+write_data data.equil2 nocoeff
+write_restart restart.production
+unfix INTEGRATE
+unfix BathHot
+unfix BathCold
+unfix EndZ
+unfix Freeze
+unfix RawForces
+print "R1C2_PRODUCTION_COMPLETE" file production.done screen yes

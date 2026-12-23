@@ -1,0 +1,175 @@
+clear
+units metal
+dimension 3
+boundary p p s
+atom_style atomic
+include runtime.inc
+
+read_data 20nm.morse.data nocoeff
+include potential_Siterm.inc
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes one 10000
+timestep ${dt_ps}
+include groups.inc
+
+# Legacy Fixed group: constrain x/y only; integrate its free z DOF with EndZ.
+# During xy NPT the ends also undergo affine xy dilation with the box.
+# Capture physical forces BEFORE setforce and Langevin modify them.
+compute Dforce Diamond reduce sum fz
+compute Dplane PlaneDiamond reduce ave z
+compute Splane PlaneSiC reduce ave z
+compute Emorse all pair morse epair
+compute Edisp all pair table epair
+variable gap equal c_Dplane-c_Splane
+variable sig equal c_Dforce/(lx*ly)*160.2176634
+variable Earea equal (c_Emorse+c_Edisp)/(lx*ly)*16.02176634
+thermo_style custom step pe v_gap v_sig v_Earea
+thermo_modify norm no
+print "d_A,sigma_GPa,Ecross_J_m2" file rigid.csv screen no
+displace_atoms Diamond move 0 0 -0.999772800000031 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.003802700000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.044907300000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.001290000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.009700000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.000300000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.000100000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.009900000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.010000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no
+displace_atoms Diamond move 0 0 0.050000000000000 units box
+run 0 post no
+print "$(v_gap:%.13g),$(v_sig:%.13g),$(v_Earea:%.13g)" append rigid.csv screen no

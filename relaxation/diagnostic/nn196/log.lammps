@@ -1,0 +1,247 @@
+LAMMPS (22 Jul 2025 - Update 4)
+  using 1 OpenMP thread(s) per MPI task
+include in.common
+units metal
+dimension 3
+boundary p p p
+atom_style atomic
+read_data model.data
+Reading data file ...
+  triclinic box = (0 0 0) to (12.470242 10.799546 35.525759) with tilt (6.2351209 0 0)
+WARNING: Triclinic box skew is large. LAMMPS will run inefficiently. (src/src/domain.cpp:221)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  196 atoms
+  read_data CPU = 0.002 seconds
+include potential_Siterm.inc
+# Direct Si-terminated 3C-SiC/diamond interface; NO graphene interlayer.
+# Include AFTER read_data, with exactly these three atom types:
+#   1 = diamond carbon; 2 = SiC carbon; 3 = SiC silicon.
+# All paths below are relative to the LAMMPS working directory.
+# Minimal MD trial: retain the Si-terminal C-Si fit and give C-C a
+# truncated, energy-shifted Morse REPULSIVE branch. No ZBL is used.
+# The C-C core is a new unvalidated extension, not part of the Siterm fit.
+
+mass 1 12.0107
+mass 2 12.0107
+mass 3 28.0855
+
+pair_style hybrid/overlay tersoff vashishta morse 12.0 table linear 4000
+
+# Internal many-body interactions, on disjoint material atom types.
+pair_coeff * * tersoff potentials/C_Tersoff_sp3_Shi2021.tersoff C NULL NULL
+Reading tersoff potential file potentials/C_Tersoff_sp3_Shi2021.tersoff with DATE: 2021-04-14
+pair_coeff * * vashishta potentials/SiC_Vashishta_2007.vashishta NULL C Si
+Reading vashishta potential file potentials/SiC_Vashishta_2007.vashishta with DATE: 2015-10-14
+
+# Cross-material C-C: cutoff = the existing r0, not the global 12 A.
+# With shift yes below: U = D0*(exp[-alpha*(r-r0)]-1)^2 for r < r0,
+# U = 0 for r >= r0. Energy and force vanish at the cutoff.
+# Existing C-C D0/alpha/r0 are trial values, not validated Si-terminal data.
+# Do NOT add DISP_CC or DISP_ZERO for this pair; no table is needed here.
+pair_coeff 1 2 morse 3.67509216732702 2.70494035254935 1.306923208242131 1.306923208242131
+
+# Active diamond-C / SiC-Si cross interaction: Morse + damped C6.
+pair_coeff 1 3 morse 0.7413292501053905 2.7640854286830927 1.7332717298932778 12.0
+pair_coeff 1 3 table potentials/best_dispersion.table DISP_CSI 12.0
+WARNING: 1 of 4000 force values in table DISP_CSI are inconsistent with -dE/dr.
+WARNING:  Should only be flagged at inflection points (src/src/pair_table.cpp:469)
+
+# Required for the C-C repulsive branch; C-Si retains its original shift.
+# The C-Si dispersion table already includes its own energy/force shift.
+pair_modify pair morse shift yes
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes one 10000 page 100000
+thermo 50
+thermo_style custom step pe fmax fnorm
+thermo_modify norm no lost error flush yes
+run 0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 10000, page size: 100000
+  master list distance cutoff = 14
+  ghost atom cutoff = 14
+  binsize = 7, bins = 3 2 6
+  6 neighbor lists, perpetual/occasional/extra = 6 0 0
+  (1) pair tersoff, perpetual, skip from (6)
+      attributes: full, newton on
+      pair build: skip
+      stencil: none
+      bin: none
+  (2) pair vashishta, perpetual, skip from (6)
+      attributes: full, newton on
+      pair build: skip
+      stencil: none
+      bin: none
+  (3) pair morse, perpetual, skip from (5)
+      attributes: half, newton on
+      pair build: skip
+      stencil: none
+      bin: none
+  (4) pair table, perpetual, skip from (5)
+      attributes: half, newton on
+      pair build: skip
+      stencil: none
+      bin: none
+  (5) neighbor class addition, perpetual, half/full from (6)
+      attributes: half, newton on
+      pair build: halffull/newton/tri
+      stencil: none
+      bin: none
+  (6) neighbor class addition, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 6.337 | 6.337 | 6.337 Mbytes
+   Step         PotEng          Fmax          Fnorm     
+         0  -1285.3493      15.738847      68.341351    
+Loop time of 1.603e-06 on 1 procs for 0 steps with 196 atoms
+
+124.8% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1.603e-06  |            |       |100.00
+
+Nlocal:            196 ave         196 max         196 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2951 ave        2951 max        2951 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:              0 ave           0 max           0 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 0
+Ave neighs/atom = 0
+Neighbor list builds = 0
+Dangerous builds = 0
+write_dump all custom initial.dump id type xs ys zs fx fy fz modify sort id format float %.16g
+print "$(pe:%.16g)" file initial_energy.txt screen no
+
+include anchors.inc
+group ends id 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148
+41 atoms in group ends
+fix hold ends setforce 0.0 0.0 NULL
+min_style cg
+min_modify norm max dmax 0.05
+minimize 0.0 0.01 6000 60000
+Per MPI rank memory allocation (min/avg/max) = 7.462 | 7.462 | 7.462 Mbytes
+   Step         PotEng          Fmax          Fnorm     
+         0  -1285.3493      15.738847      68.341351    
+        50  -1358.7466      0.25786428     0.63450856   
+        86  -1358.7974      0.0099413326   0.029194306  
+Loop time of 0.283131 on 1 procs for 86 steps with 196 atoms
+
+99.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = force tolerance
+  Energy initial, next-to-last, final = 
+     -1285.34929064767   -1358.7973705821  -1358.79737640411
+  Force two-norm initial, final = 68.341351 0.029194306
+  Force max component initial, final = 15.738847 0.0099413326
+  Final line search alpha, max atom move = 1 0.0099413326
+  Iterations, force evaluations = 86 152
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.27745    | 0.27745    | 0.27745    |   0.0 | 98.00
+Neigh   | 0.0020646  | 0.0020646  | 0.0020646  |   0.0 |  0.73
+Comm    | 0.0022484  | 0.0022484  | 0.0022484  |   0.0 |  0.79
+Output  | 7.5121e-05 | 7.5121e-05 | 7.5121e-05 |   0.0 |  0.03
+Modify  | 0.0002051  | 0.0002051  | 0.0002051  |   0.0 |  0.07
+Other   |            | 0.001083   |            |       |  0.38
+
+Nlocal:            196 ave         196 max         196 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2755 ave        2755 max        2755 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:              0 ave           0 max           0 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 0
+Ave neighs/atom = 0
+Neighbor list builds = 1
+Dangerous builds = 0
+variable fsq atom fx*fx+fy*fy+fz*fz
+compute maxF2 all reduce max v_fsq
+thermo_style custom step pe fmax fnorm c_maxF2
+WARNING: New thermo_style command, previous thermo_modify settings will be lost (src/src/output.cpp:912)
+thermo_modify norm no lost error flush yes
+run 0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 6.337 | 6.337 | 6.337 Mbytes
+   Step         PotEng          Fmax          Fnorm         c_maxF2    
+        86  -1358.7974      0.0099413326   0.029194306    9.8830094e-05
+Loop time of 6.11e-07 on 1 procs for 0 steps with 196 atoms
+
+163.7% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 6.11e-07   |            |       |100.00
+
+Nlocal:            196 ave         196 max         196 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2755 ave        2755 max        2755 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:              0 ave           0 max           0 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 0
+Ave neighs/atom = 0
+Neighbor list builds = 0
+Dangerous builds = 0
+if "$(sqrt(c_maxF2)) > 0.01" then "min_style fire" "min_modify norm max dmax 0.02" "timestep 0.0005" "minimize 0.0 0.01 20000 200000"
+unfix hold
+run 0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 6.462 | 6.462 | 6.462 Mbytes
+   Step         PotEng          Fmax          Fnorm         c_maxF2    
+        86  -1358.7974      2.4059369      7.1348683      5.7885382    
+Loop time of 3.6e-07 on 1 procs for 0 steps with 196 atoms
+
+277.8% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 3.6e-07    |            |       |100.00
+
+Nlocal:            196 ave         196 max         196 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2755 ave        2755 max        2755 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:              0 ave           0 max           0 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 0
+Ave neighs/atom = 0
+Neighbor list builds = 0
+Dangerous builds = 0
+write_dump all custom final.dump id type xs ys zs fx fy fz modify sort id format float %.16g
+print "$(pe:%.16g)" file energy.txt screen no
+print "complete" file finished.flag screen no
+Total wall time: 0:00:00

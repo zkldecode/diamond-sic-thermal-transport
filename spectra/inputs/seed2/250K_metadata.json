@@ -1,0 +1,51 @@
+{
+  "T_nominal_K": 250,
+  "input_file": "250K.dump",
+  "frames": 8001,
+  "start_step": 1000000,
+  "end_step": 1040000,
+  "duration_ps": 20.0,
+  "sample_interval_ps": 0.0025,
+  "window_samples": 2000,
+  "window_ps": 5.0,
+  "welch_windows": 7,
+  "nonoverlap_blocks": 4,
+  "unused_tail_samples": 1,
+  "frequency_grid_THz": 0.2,
+  "normalization_range_THz": [
+    0,
+    200.0
+  ],
+  "weighting": "mass",
+  "selected_half_width_nm": null,
+  "counts": {
+    "SiC": 512,
+    "Diamond": 900
+  },
+  "kinetic_temperature_K": {
+    "SiC": 256.60882851577554,
+    "Diamond": 207.12889577593137
+  },
+  "metrics": {
+    "total": {
+      "S_area": 0.4617438542036839,
+      "S_cosine": 0.4754456891390396,
+      "block_SD": 0.005803654604858109
+    },
+    "in_plane": {
+      "S_area": 0.42957470422014926,
+      "S_cosine": 0.44693470637229177,
+      "block_SD": 0.007216778819403311
+    },
+    "out_of_plane": {
+      "S_area": 0.4858966099812311,
+      "S_cosine": 0.46728222415657517,
+      "block_SD": 0.007511056945623416
+    }
+  },
+  "tail_above_50THz": {
+    "SiC": 0.002143683239340944,
+    "Diamond": 0.012709632855024288
+  },
+  "spectral_PR_threshold_relative": 0.0001
+}

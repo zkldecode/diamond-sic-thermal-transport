@@ -1,0 +1,85 @@
+﻿check,gap_A,detail,error,tolerance,passed
+reference_geometry,1.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.0,h=1e-4 A,2.5390579935447022e-05,0.011508065327231315,True
+reference_geometry,1.05,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.05,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.05,h=1e-4 A,2.05253638796421e-05,0.008633042333920832,True
+reference_geometry,1.1,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.1,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.1,h=1e-4 A,1.65040508477432e-05,0.006375916018640571,True
+reference_geometry,1.15,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.15,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.15,h=1e-4 A,1.3200762822407341e-05,0.004615723696342087,True
+reference_geometry,1.2,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.2,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.2,h=1e-4 A,1.0503554051410902e-05,0.0032530847983096483,True
+reference_geometry,1.25,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.25,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.25,h=1e-4 A,8.313401878012883e-06,0.002206831512295466,True
+reference_geometry,1.3,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.3,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.3,h=1e-4 A,6.544416081055715e-06,0.001411040947203591,True
+reference_geometry,1.35,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.35,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.35,h=1e-4 A,5.122679340274772e-06,0.0008124548657092812,True
+reference_geometry,1.4,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.4,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.4,h=1e-4 A,3.985630556258002e-06,0.00036826321633787504,True
+reference_geometry,1.42,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.42,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.42,h=1e-4 A,3.5984283641710135e-06,0.0002258961559791189,True
+reference_geometry,1.46,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.46,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.46,h=1e-4 A,2.923282607980582e-06,2e-05,True
+reference_geometry,1.5,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.5,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.5,h=1e-4 A,2.363351624623533e-06,0.0001869375265261186,True
+reference_geometry,1.54,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.54,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.54,h=1e-4 A,1.90028226043637e-06,0.0003196680664559825,True
+reference_geometry,1.58,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.58,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.58,h=1e-4 A,1.518577146697453e-06,0.00041578384293867055,True
+reference_geometry,1.6,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,1.6,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.6,h=1e-4 A,1.3539601688705716e-06,0.0004524622405992252,True
+reference_geometry,1.8,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,1.8,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,1.8,h=1e-4 A,3.71041416258322e-07,0.000559746508531509,True
+reference_geometry,2.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,2.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,2.0,h=1e-4 A,3.996848363385652e-08,0.0004639812672952195,True
+reference_geometry,2.2,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,2.2,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,2.2,h=1e-4 A,5.0826130859604746e-08,0.0003399096949029155,True
+reference_geometry,2.4,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,2.4,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,2.4,h=1e-4 A,6.120595408276586e-08,0.00023722229885058297,True
+reference_geometry,2.6,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,2.6,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,2.6,h=1e-4 A,4.946900666880083e-08,0.00016311151740163243,True
+reference_geometry,2.8,diamond,8.119671534022123e-09,1e-05,True
+reference_geometry,2.8,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,2.8,h=1e-4 A,3.507149060055781e-08,0.00011267611465980231,True
+reference_geometry,3.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,3.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,3.0,h=1e-4 A,2.3376000690689125e-08,7.919957192592021e-05,True
+reference_geometry,3.5,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,3.5,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,3.5,h=1e-4 A,7.640299060085454e-09,3.683564143828712e-05,True
+reference_geometry,4.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,4.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,4.0,h=1e-4 A,2.626933559568556e-09,2.0029961284270674e-05,True
+reference_geometry,5.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,5.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,5.0,h=1e-4 A,5.681471404450633e-10,2e-05,True
+reference_geometry,6.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,6.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,6.0,h=1e-4 A,1.8926687994635927e-10,2e-05,True
+reference_geometry,8.0,diamond,8.119671534023678e-09,1e-05,True
+reference_geometry,8.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,8.0,h=1e-4 A,2.9201280282720177e-11,2e-05,True
+reference_geometry,10.0,diamond,8.119671534026786e-09,1e-05,True
+reference_geometry,10.0,SiC_Si_terminated,0.0,1e-05,True
+analytic_force_vs_energy_derivative,10.0,h=1e-4 A,4.015223049880223e-12,2e-05,True

@@ -1,0 +1,27 @@
+# DATE: 2021-04-14 UNITS: metal
+#
+# Optimized Tersoff-sp3 potential for diamond carbon.
+#
+# CITATION:
+# L. Shi, X. Ma, M. Li, Y. Zhong, L. Yang, W. Yin, and X. He,
+# Molecular dynamics simulation of phonon thermal transport in nanotwinned
+# diamond with a new optimized Tersoff potential,
+# Phys. Chem. Chem. Phys. 23, 8336-8343 (2021).
+# DOI: 10.1039/D1CP00399B
+#
+# Shi et al. optimized only h (LAMMPS costheta0) and B relative to the
+# original Tersoff-1989 carbon parameterization:
+#   h = -0.7482
+#   B = 393.747 eV
+# All remaining values are the unaltered Tersoff-1989 parameters listed in
+# Table 1 of the paper. m=3 and gamma=1 follow the original Tersoff-1989
+# LAMMPS implementation.
+#
+# LAMMPS format:
+# element1 element2 element3
+# m gamma lambda3 c d costheta0 n beta lambda2 B R D lambda1 A
+#
+# A,B = eV; lambda1,lambda2,lambda3 = 1/Angstrom; R,D = Angstrom;
+# all other parameters are dimensionless.
+
+C  C  C  3.0  1.0  0.0  38049.0  4.3484  -0.7482  0.72751  1.5724e-7  2.2119  393.747  1.95  0.15  3.4879  1393.6

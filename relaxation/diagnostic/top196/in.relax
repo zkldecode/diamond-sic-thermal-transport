@@ -1,0 +1,21 @@
+include in.common
+run 0
+write_dump all custom initial.dump id type xs ys zs fx fy fz modify sort id format float %.16g
+print "$(pe:%.16g)" file initial_energy.txt screen no
+
+include anchors.inc
+fix hold ends setforce 0.0 0.0 NULL
+min_style cg
+min_modify norm max dmax 0.05
+minimize 0.0 0.01 6000 60000
+variable fsq atom fx*fx+fy*fy+fz*fz
+compute maxF2 all reduce max v_fsq
+thermo_style custom step pe fmax fnorm c_maxF2
+thermo_modify norm no lost error flush yes
+run 0
+if "$(sqrt(c_maxF2)) > 0.01" then "min_style fire" "min_modify norm max dmax 0.02" "timestep 0.0005" "minimize 0.0 0.01 20000 200000"
+unfix hold
+run 0
+write_dump all custom final.dump id type xs ys zs fx fy fz modify sort id format float %.16g
+print "$(pe:%.16g)" file energy.txt screen no
+print "complete" file finished.flag screen no
