@@ -1,5 +1,5 @@
 # DATE: 2026-09-17 UNITS: metal
-# Converted from identical user uploads: nep (1).txt and nep(1).txt
+# Tersoff parameters for C and Si converted from GPUMD to LAMMPS format.
 # Source SHA256: 6b87a7c392f84739abf57ddd95a320b355e9fb3ea05a6eb8d4dcf69fb2897fa3
 # Source format: GPUMD tersoff_1988 2 C Si. This is NOT a NEP model.
 # Original numeric parameters preserved; no fitting or substitution performed.

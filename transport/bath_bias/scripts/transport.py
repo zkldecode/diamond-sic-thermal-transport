@@ -134,7 +134,7 @@ def window(observations, start_ps, end_ps, exclude=10.0):
         profile.append(dict(z_A=coord, z_minus_interface_A=coord - center, mean_bin_count=counts/len(cell),
                             T_bin_K=temp, fit_side=side))
     time = [r[1] for r in energies]
-    # The uploaded LAMMPS runs use negative raw hot tally and positive raw cold tally.
+    # LAMMPS tallies heat supplied by the hot bath as negative and heat removed by the cold bath as positive.
     # Keep the signs so that reversed heat flow remains visible at small imposed bias.
     ph, _, r2h = line_fit(time, [-(r[2] - energies[0][2]) for r in energies])
     pc, _, r2c = line_fit(time, [r[3] - energies[0][3] for r in energies])
